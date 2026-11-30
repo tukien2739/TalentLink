@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section id="publication" class="card p-3 p-md-4 mb-3" aria-labelledby="publication-title"
+         th:fragment="status(submission)">
+    <h2 id="publication-title" class="h5">Trạng thái hồ sơ</h2>
+    <p class="fw-semibold" th:text="${submission.visibility().label()}"></p>
+    <ul th:if="${submission.showSubmit() and !submission.canSubmit()}" id="publication-requirements">
+        <li th:each="requirement : ${submission.missingRequirements()}" th:text="${requirement}"></li>
+    </ul>
+    <div class="d-flex flex-wrap gap-2">
+        <form th:if="${submission.showSubmit()}" th:action="@{/me/profile/submit}" method="post">
+            <button type="submit" class="btn btn-brand" th:disabled="${!submission.canSubmit()}"
+                    th:attr="aria-describedby=${submission.canSubmit() ? null : 'publication-requirements'}">
+                Gửi duyệt
+            </button>
+        </form>
+        <form th:if="${submission.showWithdraw()}" th:action="@{/me/profile/withdraw}" method="post">
+            <button type="submit" class="btn btn-outline-secondary">Rút về Riêng tư</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

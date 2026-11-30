@@ -46,8 +46,7 @@ public class ProfileCompletionService {
         if (!anyValid(education, item -> valid(item.form()))) {
             missing.add(Section.EDUCATION);
         }
-        if (!anyValid(skills, skill -> present(skill.name()) && skill.category() != null
-                && valid(new StudentSkillForm(skill.id(), skill.level())))) {
+        if (!anyValid(skills, this::isValidSkill)) {
             missing.add(Section.SKILLS);
         }
         if (!anyValid(projects, project -> valid(project.form()) && project.hasGithubLink()
@@ -64,6 +63,11 @@ public class ProfileCompletionService {
         }
         int missingWeight = missing.stream().mapToInt(section -> section.weight).sum();
         return new Completion(toPercentage(totalWeight - missingWeight, totalWeight), List.copyOf(missing));
+    }
+
+    boolean isValidSkill(RatedSkill skill) {
+        return skill != null && present(skill.name()) && skill.category() != null
+                && valid(new StudentSkillForm(skill.id(), skill.level()));
     }
 
     static int toPercentage(int earnedWeight, int totalWeight) {
