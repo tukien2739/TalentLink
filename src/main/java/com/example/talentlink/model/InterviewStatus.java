@@ -10,6 +10,10 @@ public enum InterviewStatus {
         this.label = label;
     }
 
+    public boolean canCancel() {
+        return this == PENDING || this == FORWARDED || this == ACCEPTED;
+    }
+
     public String label() {
         return label;
     }

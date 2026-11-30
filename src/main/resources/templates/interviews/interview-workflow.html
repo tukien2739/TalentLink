@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(|${title} · TalentLink|, ~{::#interview-workflow})}">
+<body>
+<section id="interview-workflow" class="col-lg-9 mx-auto">
+    <h1 class="h2 mb-4" th:text="${title}"></h1>
+    <p th:if="${rows.isEmpty()}">Không có yêu cầu trên trang này.</p>
+    <ul class="list-group mb-3" th:unless="${rows.isEmpty()}">
+        <li class="list-group-item text-break" th:each="entry : ${rows}" th:attr="data-request-id=${entry.id()}">
+            <h2 class="h5" th:text="${entry.jobTitle()} ?: 'Yêu cầu phỏng vấn'"></h2>
+            <p class="mb-1" th:if="${admin}" th:text="|Ứng viên: ${entry.candidateName()}|"></p>
+            <p class="mb-1" th:if="${entry.companyName() != null}" th:text="|Công ty: ${entry.companyName()}|"></p>
+            <p class="mb-1" th:text="${entry.status().label()}"></p>
+            <p class="mb-1" th:if="${entry.meetingMode() != null}" th:text="${entry.meetingMode().label()}"></p>
+            <p class="mb-1" th:text="${interviewTimes.displayTime(entry.scheduledAt())}"></p>
+            <p class="mb-1" th:if="${entry.message() != null}" th:text="${entry.message()}"></p>
+            <p class="mb-1" th:if="${entry.declineReason() != null}"
+               th:text="|Lý do từ chối: ${entry.declineReason()}|"></p>
+            <div class="d-flex flex-wrap gap-2 mt-2" th:if="${admin}">
+                <form method="post" th:if="${entry.status().name() == 'PENDING' and interviewTimes.isFutureUtc(entry.scheduledAt())}"
+                      th:action="@{/admin/interviews/{id}/forward(id=${entry.id()})}">
+                    <button class="btn btn-brand" type="submit">Chuyển cho sinh viên</button>
+                </form>
+                <form method="post" th:if="${entry.status().canCancel()}"
+                      th:action="@{/admin/interviews/{id}/cancel(id=${entry.id()})}">
+                    <button class="btn btn-outline-danger" type="submit">Hủy yêu cầu</button>
+                </form>
+            </div>
+            <div class="vstack gap-2 mt-2" th:if="${!admin and entry.status().name() == 'FORWARDED'}">
+                <form method="post" th:if="${interviewTimes.isFutureUtc(entry.scheduledAt())}"
+                      th:action="@{/me/interviews/{id}/accept(id=${entry.id()})}">
+                    <button class="btn btn-brand" type="submit">Chấp nhận lịch hẹn</button>
+                </form>
+                <form method="post" th:action="@{/me/interviews/{id}/decline(id=${entry.id()})}"
+                      th:with="invalid=${entry.id() == declineErrorId}">
+                    <label class="form-label" th:for="|decline-${entry.id()}|">Lý do từ chối</label>
+                    <textarea class="form-control mb-2" th:id="|decline-${entry.id()}|" name="reason" rows="2"
+                              required maxlength="1000" th:classappend="${invalid} ? 'is-invalid'"
+                              th:attr="aria-invalid=${invalid},aria-describedby=${invalid} ? |decline-error-${entry.id()}| : null"
+                              th:text="${invalid} ? ${declineInput} : ''"></textarea>
+                    <div class="invalid-feedback mb-2" th:if="${invalid}" th:id="|decline-error-${entry.id()}|"
+                         th:text="${declineError}"></div>
+                    <button class="btn btn-outline-secondary" type="submit">Từ chối</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+    <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Phân trang yêu cầu">
+        <a class="btn btn-outline-secondary" th:if="${page > 1}"
+           th:href="@{${listPath}(page=${page - 1})}">Trang trước</a>
+        <span th:text="|Trang ${page}|"></span>
+        <a class="btn btn-outline-secondary" th:if="${hasNext}"
+           th:href="@{${listPath}(page=${page + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

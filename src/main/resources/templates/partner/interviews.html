@@ -13,6 +13,8 @@
             <p class="mb-1" th:if="${entry.meetingMode() != null}" th:text="${entry.meetingMode().label()}"></p>
             <p class="mb-1" th:text="${interviewTimes.displayTime(entry.scheduledAt())}"></p>
             <p class="mb-0" th:if="${entry.message() != null}" th:text="${entry.message()}"></p>
+            <p class="mb-0" th:if="${entry.declineReason() != null}"
+               th:text="|Lý do từ chối: ${entry.declineReason()}|"></p>
         </li>
     </ul>
     <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang yêu cầu phỏng vấn">

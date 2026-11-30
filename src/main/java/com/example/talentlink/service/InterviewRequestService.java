@@ -62,6 +62,40 @@ public class InterviewRequestService {
         return proposedAt.atZone(LOCAL_ZONE).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
     }
 
+    public void forward(String admin, long id) {
+        if (!requests.forward(admin, id)) {
+            throw new BusinessRuleException("Yêu cầu không còn chờ xử lý hoặc thời gian đề xuất đã qua.");
+        }
+    }
+
+    public void cancel(String admin, long id) {
+        if (!requests.cancel(admin, id)) {
+            throw new BusinessRuleException("Yêu cầu không còn ở trạng thái có thể hủy.");
+        }
+    }
+
+    public void accept(String student, long id) {
+        respond(student, id, true, "");
+    }
+
+    public void decline(String student, long id, String reason) {
+        String text = reason == null ? "" : reason.strip();
+        if (text.isBlank() || text.length() > 1000) {
+            throw new BusinessRuleException("Nhập lý do từ chối từ 1 đến 1000 ký tự.");
+        }
+        respond(student, id, false, text);
+    }
+
+    private void respond(String student, long id, boolean accepted, String reason) {
+        if (!requests.respond(student, id, accepted, reason)) {
+            throw new BusinessRuleException("Yêu cầu không còn có thể phản hồi.");
+        }
+    }
+
+    public boolean isFutureUtc(LocalDateTime utc) {
+        return utc != null && utc.toInstant(ZoneOffset.UTC).isAfter(Instant.now());
+    }
+
     public String displayTime(LocalDateTime utc) {
         if (utc == null) {
             return "Chưa có thời gian";

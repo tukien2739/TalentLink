@@ -20,6 +20,9 @@
                         <a class="nav-link" th:href="@{/me}">Khu vực sinh viên</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                        <a class="nav-link" th:href="@{/me/interviews}">Phỏng vấn</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                         <a class="nav-link" th:href="@{/me/profile}">Hồ sơ của tôi</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('PARTNER')">
@@ -42,6 +45,9 @@
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/admin/users}">Quản trị tài khoản</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/interviews}">Xử lý phỏng vấn</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/admin/skills}">Quản trị kỹ năng</a>
