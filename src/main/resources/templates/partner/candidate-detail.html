@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Hồ sơ ứng viên · TalentLink', ~{::#candidate-detail})}">
+<body>
+<section id="candidate-detail" class="col-lg-9 mx-auto">
+    <a class="btn btn-outline-brand mb-3" th:href="@{/partner/candidates}">Về tìm ứng viên</a>
+    <h1 class="h2">Hồ sơ ứng viên</h1>
+    <div th:replace="~{fragments/candidate-profile :: details(${preview}, @{/partner/candidates/{id}/avatar(id=${preview.candidate().id()})})}"></div>
+</section>
+</body>
+</html>

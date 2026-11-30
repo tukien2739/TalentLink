@@ -57,7 +57,9 @@
         <p th:if="${result.rows().isEmpty()}">Không có ứng viên phù hợp trên trang này.</p>
         <ul class="list-group mb-3" th:unless="${result.rows().isEmpty()}">
             <li class="list-group-item text-break" th:each="candidate : ${result.rows()}" th:attr="data-candidate-id=${candidate.id()}">
-                <h2 class="h5" th:text="${candidate.fullName()}"></h2>
+                <h2 class="h5">
+                    <a th:href="@{/partner/candidates/{id}(id=${candidate.id()})}" th:text="${candidate.fullName()}"></a>
+                </h2>
                 <p class="mb-1" th:text="${candidate.desiredPosition()}"></p>
                 <p class="mb-1" th:text="${candidate.preferredLocation()}"></p>
                 <span th:text="|Mức hoàn thiện ${candidate.completion()}%|"></span>

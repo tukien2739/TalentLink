@@ -7,6 +7,7 @@ import com.example.talentlink.repository.SkillRepository;
 import com.example.talentlink.repository.StudentSkillRepository.RatedSkill;
 import com.example.talentlink.repository.StudentSkillRepository;
 import com.example.talentlink.service.ProfileCompletionService;
+import com.example.talentlink.service.ProfilePreviewService;
 import com.example.talentlink.service.ProfileVisibilityService;
 import com.example.talentlink.service.StudentAvatarService;
 import com.example.talentlink.service.StudentEducationService;
@@ -47,10 +48,12 @@ public class StudentProfileController {
     private final StudentEducationService educations;
     private final ProfileCompletionService completion;
     private final ProfileVisibilityService visibility;
+    private final ProfilePreviewService previews;
 
     public StudentProfileController(StudentProfileService profiles, SkillRepository catalog,
             StudentSkillRepository skills, StudentAvatarService avatars,
-            StudentEducationService educations, ProfileCompletionService completion, ProfileVisibilityService visibility) {
+            StudentEducationService educations, ProfileCompletionService completion, ProfileVisibilityService visibility,
+            ProfilePreviewService previews) {
         this.profiles = profiles;
         this.catalog = catalog;
         this.skills = skills;
@@ -58,6 +61,7 @@ public class StudentProfileController {
         this.educations = educations;
         this.completion = completion;
         this.visibility = visibility;
+        this.previews = previews;
     }
 
     @GetMapping("/me/profile/avatar")
@@ -102,6 +106,7 @@ public class StudentProfileController {
         var ownSkills = skills.findOwn(email);
         var profileCompletion = completion.forOwner(email, savedProfile, ownEducation, ownSkills);
         model.addAttribute("profileCompletion", profileCompletion);
+        model.addAttribute("partnerViews", previews.countOwnPartnerViews(email));
         model.addAttribute("submission", visibility.status(email, profileCompletion.percentage(), ownSkills));
         model.addAttribute("educations", ownEducation);
         model.addAttribute("skillGroups", ownSkills.stream()
