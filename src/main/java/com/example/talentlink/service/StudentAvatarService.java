@@ -43,6 +43,15 @@ public class StudentAvatarService {
                 .optional();
     }
 
+    public Optional<Avatar> findPublic(long profileId) {
+        return jdbc.sql("""
+                SELECT p.avatar_data, p.avatar_content_type
+                FROM profiles p JOIN users u ON u.id = p.user_id
+                WHERE p.id = :id AND p.visibility = 'PUBLIC' AND u.role = 'CANDIDATE' AND p.avatar_data IS NOT NULL
+                """).param("id", profileId)
+                .query((row, index) -> new Avatar(row.getBytes(1), row.getString(2))).optional();
+    }
+
     public void replace(String email, MultipartFile file) throws IOException {
         if (file.isEmpty() || file.getSize() > MAX_BYTES) {
             throw new IllegalArgumentException("Chọn ảnh JPG hoặc PNG có dung lượng tối đa 2 MB.");

@@ -15,6 +15,7 @@ import com.example.talentlink.repository.StudentProjectRepository.Project;
 import com.example.talentlink.repository.StudentSkillRepository;
 import com.example.talentlink.repository.StudentSkillRepository.RatedSkill;
 import com.example.talentlink.service.StudentEducationService.Education;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,20 @@ public class ProfilePreviewService {
                         Collectors.toList()));
         return new Preview(candidate, educations.listOwn(principalName), skillGroups,
                 projects.findOwn(principalName), previews.findCertificates(candidate.id()));
+    }
+
+    @Transactional
+    public Preview viewPublic(long id, String viewer) {
+        String owner = previews.lockPublicOwner(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ công khai."));
+        if (previews.recordPartnerView(id, viewer) != 1) {
+            throw new AccessDeniedException("Không có quyền xem hồ sơ.");
+        }
+        return findOwn(owner);
+    }
+
+    public long countOwnPartnerViews(String email) {
+        return previews.countOwnPartnerViews(email);
     }
 
     public record Preview(Candidate candidate, List<Education> educations, Map<Category, List<RatedSkill>> skillGroups,
