@@ -5,6 +5,9 @@
 <section id="candidate-detail" class="col-lg-9 mx-auto">
     <a class="btn btn-outline-brand mb-3" th:href="@{/partner/candidates}">Về tìm ứng viên</a>
     <h1 class="h2">Hồ sơ ứng viên</h1>
+    <a class="btn btn-brand mb-3" th:href="@{/partner/interviews/new/{id}(id=${preview.candidate().id()})}">
+        Gửi yêu cầu phỏng vấn
+    </a>
     <div th:replace="~{partner/candidate-shortlist-form :: actions(${preview.candidate().id()}, ${savedIds}, ${shortlistReturn})}"></div>
     <div th:replace="~{fragments/candidate-profile :: details(${preview}, @{/partner/candidates/{id}/avatar(id=${preview.candidate().id()})})}"></div>
 </section>

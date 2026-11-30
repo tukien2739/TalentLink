@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Yêu cầu phỏng vấn · TalentLink', ~{::#interview-form})}">
+<body>
+<section id="interview-form" class="col-lg-8 mx-auto">
+    <a class="btn btn-outline-brand mb-3" th:href="@{/partner/candidates/{id}(id=${profileId})}">Về hồ sơ ứng viên</a>
+    <h1 class="h2">Gửi yêu cầu phỏng vấn</h1>
+    <p class="text-break" th:text="${candidateName}"></p>
+    <form method="post" class="card p-3 p-md-4" th:object="${form}"
+          th:action="@{/partner/interviews/new/{id}(id=${profileId})}">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="jobTitle">Vị trí phỏng vấn</label>
+            <input class="form-control" th:field="*{jobTitle}" maxlength="150" required
+                   aria-describedby="position-error" th:classappend="${#fields.hasErrors('jobTitle')} ? 'is-invalid'">
+            <div id="position-error" class="invalid-feedback" th:errors="*{jobTitle}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="meetingMode">Hình thức</label>
+            <select class="form-select" th:field="*{meetingMode}" required aria-describedby="mode-error"
+                    th:classappend="${#fields.hasErrors('meetingMode')} ? 'is-invalid'">
+                <option value="">Chọn hình thức</option>
+                <option th:each="mode : ${modes}" th:value="${mode}" th:text="${mode.label()}"></option>
+            </select>
+            <div id="mode-error" class="invalid-feedback" th:errors="*{meetingMode}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="proposedAt">Thời gian đề xuất (giờ Việt Nam)</label>
+            <input type="datetime-local" class="form-control" th:field="*{proposedAt}" required
+                   aria-describedby="time-error" th:classappend="${#fields.hasErrors('proposedAt')} ? 'is-invalid'">
+            <div id="time-error" class="invalid-feedback" th:errors="*{proposedAt}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="message">Ghi chú</label>
+            <textarea class="form-control" th:field="*{message}" rows="3" maxlength="2000"
+                      aria-describedby="message-error" th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"></textarea>
+            <div id="message-error" class="invalid-feedback" th:errors="*{message}"></div>
+        </div>
+        <button class="btn btn-brand align-self-start" type="submit">Gửi yêu cầu</button>
+    </form>
+</section>
+</body>
+</html>
