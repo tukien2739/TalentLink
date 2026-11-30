@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Duyệt hồ sơ · TalentLink', ~{::#review-detail})}">
+<body>
+<section id="review-detail" class="col-lg-9 mx-auto">
+    <a class="btn btn-outline-brand mb-3" th:href="@{/admin/reviews}">Về hàng chờ</a>
+    <h1 class="h2">Duyệt hồ sơ</h1>
+    <div th:replace="~{fragments/candidate-profile :: details(${preview}, @{/admin/reviews/{id}/avatar(id=${profileId})})}"></div>
+    <form class="card p-3 p-md-4 mt-3" method="post" th:object="${reviewForm}"
+          th:action="@{/admin/reviews/{id}(id=${profileId})}">
+        <div class="mb-3">
+            <label for="decision" class="form-label">Quyết định</label>
+            <select class="form-select" th:field="*{decision}" required
+                    th:classappend="${#fields.hasErrors('decision')} ? 'is-invalid'"
+                    th:attr="aria-invalid=${#fields.hasErrors('decision')},aria-describedby=${#fields.hasErrors('decision')} ? 'decision-error' : null">
+                <option value="">Chọn quyết định</option>
+                <option value="APPROVED">Duyệt</option>
+                <option value="REJECTED">Từ chối</option>
+            </select>
+            <div id="decision-error" class="invalid-feedback" th:errors="*{decision}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="reason" class="form-label">Lý do</label>
+            <textarea class="form-control" th:field="*{reason}" rows="3" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"
+                      th:attr="aria-invalid=${#fields.hasErrors('reason')},aria-describedby=${#fields.hasErrors('reason')} ? 'reason-help reason-error' : 'reason-help'"></textarea>
+            <div id="reason-help" class="form-text">Bắt buộc khi từ chối hồ sơ.</div>
+            <div id="reason-error" class="invalid-feedback" th:errors="*{reason}"></div>
+        </div>
+        <button class="btn btn-brand align-self-start" type="submit">Lưu quyết định</button>
+    </form>
+</section>
+</body>
+</html>

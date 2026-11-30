@@ -3,6 +3,8 @@ package com.example.talentlink.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.example.talentlink.dto.ProfileReviewForm;
+import com.example.talentlink.dto.ProfileReviewForm.Decision;
 import com.example.talentlink.dto.SkillForm.Category;
 import com.example.talentlink.exception.BusinessRuleException;
 import com.example.talentlink.exception.ResourceNotFoundException;
@@ -13,6 +15,7 @@ import com.example.talentlink.repository.StudentSkillRepository.RatedSkill;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.security.access.AccessDeniedException;
 
 import static com.example.talentlink.model.ProfileVisibility.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -79,6 +82,60 @@ class ProfileVisibilityServiceTest {
     void rejectsWhenGuardedUpdateChangesNoRows() {
         when(visibility.lockOwn(OWNER)).thenReturn(Optional.of(PUBLIC));
         assertThrows(BusinessRuleException.class, () -> service.withdraw(OWNER));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"APPROVED, PUBLIC", "REJECTED, REJECTED"})
+    void recordsDecisionsAfterGuardedUpdate(Decision decision, ProfileVisibility next) {
+        var form = new ProfileReviewForm(decision, "  Ý kiến mẫu  ");
+        when(visibility.findActiveReviewer("admin@example.test")).thenReturn(Optional.of(7L));
+        when(visibility.lockForReview(11)).thenReturn(Optional.of(PENDING));
+        when(visibility.changePending(11, next)).thenReturn(1);
+        when(visibility.recordReview(11, 7, decision, "Ý kiến mẫu")).thenReturn(1);
+
+        service.review("admin@example.test", 11, form);
+
+        var order = inOrder(visibility);
+        order.verify(visibility).lockForReview(11);
+        order.verify(visibility).changePending(11, next);
+        order.verify(visibility).recordReview(11, 7, decision, "Ý kiến mẫu");
+    }
+
+    @Test
+    void deniesNonAdminBeforeAcquiringProfileLock() {
+        var form = new ProfileReviewForm(Decision.APPROVED, null);
+        assertThrows(AccessDeniedException.class, () -> service.review(OWNER, 11, form));
+        verify(visibility, never()).lockForReview(11);
+    }
+
+    @Test
+    void rejectsBlankRejectionReason() {
+        when(visibility.findActiveReviewer("admin@example.test")).thenReturn(Optional.of(7L));
+        var form = new ProfileReviewForm(Decision.REJECTED, "  ");
+        assertThrows(BusinessRuleException.class, () -> service.review("admin@example.test", 11, form));
+        verify(visibility, never()).lockForReview(11);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"PUBLIC", "PRIVATE", "REJECTED", "PENDING"})
+    void neverRecordsHistoryWhenTheGuardedTransitionDoesNotChangeOneRow(ProfileVisibility current) {
+        when(visibility.findActiveReviewer("admin@example.test")).thenReturn(Optional.of(7L));
+        when(visibility.lockForReview(11)).thenReturn(Optional.of(current));
+        var form = new ProfileReviewForm(Decision.APPROVED, null);
+
+        assertThrows(BusinessRuleException.class, () -> service.review("admin@example.test", 11, form));
+
+        verify(visibility, never()).recordReview(anyLong(), anyLong(), any(), any());
+    }
+
+    @Test
+    void exposesLatestRejectionReasonOnlyInRejectedState() {
+        when(visibility.findOwn(OWNER)).thenReturn(Optional.of(REJECTED), Optional.of(PENDING));
+        when(visibility.findOwnRejectionReason(OWNER)).thenReturn(Optional.of("Bổ sung dự án"));
+
+        assertEquals("Bổ sung dự án", service.status(OWNER, 0, List.of()).rejectionReason());
+        assertNull(service.status(OWNER, 0, List.of()).rejectionReason());
+        verify(visibility).findOwnRejectionReason(OWNER);
     }
 
     private void prepare(ProfileVisibility current, int percentage, RatedSkill... rated) {
