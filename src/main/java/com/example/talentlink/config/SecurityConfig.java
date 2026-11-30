@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/me", "/me/**", "/candidate", "/candidate/**").hasRole("STUDENT")
                         .requestMatchers("/partner", "/partner/**", "/recruiter", "/recruiter/**").hasRole("PARTNER")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/notifications", "/notifications/**").hasAnyRole("STUDENT", "PARTNER", "ADMIN")
                         .anyRequest().authenticated())
                 .requestCache(cache -> cache.disable())
                 .formLogin(form -> form

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Thông báo · TalentLink', ~{::#inbox})}">
+<body>
+<section id="inbox" class="col-lg-9 mx-auto">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h2 mb-0">Thông báo</h1>
+        <form method="post" th:action="@{/notifications/read-all}">
+            <button class="btn btn-outline-secondary" type="submit">Đánh dấu tất cả đã đọc</button>
+        </form>
+    </div>
+    <p th:if="${rows.isEmpty()}">Không có thông báo trên trang này.</p>
+    <ul class="list-group mb-3" th:unless="${rows.isEmpty()}">
+        <li class="list-group-item text-break" th:each="entry : ${rows}">
+            <form method="post" th:action="@{/notifications/{id}/open(id=${entry.id()})}">
+                <button class="btn btn-link px-0 text-start" type="submit" th:text="${entry.title()}"></button>
+                <span class="badge text-bg-primary ms-1" th:if="${entry.readAt() == null}">Chưa đọc</span>
+            </form>
+            <p class="mb-0" th:text="${entry.body()}"></p>
+        </li>
+    </ul>
+    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang thông báo">
+        <a class="btn btn-outline-secondary" th:if="${page > 1}"
+           th:href="@{/notifications(page=${page - 1})}">Trang trước</a>
+        <span th:text="|Trang ${page}|"></span>
+        <a class="btn btn-outline-secondary" th:if="${hasNext}"
+           th:href="@{/notifications(page=${page + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

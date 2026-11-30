@@ -45,7 +45,8 @@
             </div>
         </li>
     </ul>
-    <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Phân trang yêu cầu">
+    <a th:if="${requestId != null}" class="btn btn-outline-secondary" th:href="@{${listPath}}">Xem tất cả yêu cầu</a>
+    <nav th:if="${requestId == null}" class="d-flex flex-wrap gap-2 align-items-center" aria-label="Phân trang yêu cầu">
         <a class="btn btn-outline-secondary" th:if="${page > 1}"
            th:href="@{${listPath}(page=${page - 1})}">Trang trước</a>
         <span th:text="|Trang ${page}|"></span>

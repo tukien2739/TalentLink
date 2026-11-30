@@ -2,6 +2,7 @@ package com.example.talentlink.service;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 import com.example.talentlink.dto.InterviewRequestForm;
 import com.example.talentlink.dto.InterviewRequestForm.MeetingMode;
@@ -20,7 +21,7 @@ class InterviewRequestServiceTest {
 
     private static final String OWNER = "partner@example.test";
     private final InterviewRequestRepository repository = mock(InterviewRequestRepository.class);
-    private final InterviewRequestService service = new InterviewRequestService(repository);
+    private final InterviewRequestService service = new InterviewRequestService(repository, mock(NotificationService.class));
 
     @Test
     void blankDeclineReasonDoesNotWrite() {
@@ -56,7 +57,7 @@ class InterviewRequestServiceTest {
         var time = LocalDateTime.of(2099, 1, 1, 9, 0);
         var form = new InterviewRequestForm("Java", MeetingMode.ONLINE, time, "");
         when(repository.add(OWNER, 1, form, InterviewRequestService.toUtc(time)))
-                .thenReturn(false).thenThrow(new DuplicateKeyException("duplicate"));
+                .thenReturn(OptionalLong.empty()).thenThrow(new DuplicateKeyException("duplicate"));
         when(repository.lockActivePartner(OWNER)).thenReturn(true);
         when(repository.lockPublicCandidateName(1)).thenReturn(Optional.of("Candidate"));
 

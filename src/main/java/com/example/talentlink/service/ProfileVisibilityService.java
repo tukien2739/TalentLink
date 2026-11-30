@@ -28,14 +28,17 @@ public class ProfileVisibilityService {
     private final StudentProfileService profiles;
     private final StudentEducationService educations;
     private final StudentSkillRepository skills;
+    private final NotificationService notifications;
 
     public ProfileVisibilityService(ProfileVisibilityRepository visibility, ProfileCompletionService completion,
-            StudentProfileService profiles, StudentEducationService educations, StudentSkillRepository skills) {
+            StudentProfileService profiles, StudentEducationService educations, StudentSkillRepository skills,
+            NotificationService notifications) {
         this.visibility = visibility;
         this.completion = completion;
         this.profiles = profiles;
         this.educations = educations;
         this.skills = skills;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -96,6 +99,7 @@ public class ProfileVisibilityService {
         if (visibility.recordReview(profileId, reviewerId, form.decision(), form.reason()) != 1) {
             throw new IllegalStateException("Không ghi được lịch sử duyệt hồ sơ.");
         }
+        notifications.profileReviewed(profileId, form.decision());
     }
 
     public record ReviewQueue(List<PendingReview> rows, boolean hasNext) {

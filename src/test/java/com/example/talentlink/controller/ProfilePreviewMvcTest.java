@@ -11,6 +11,7 @@ import com.example.talentlink.repository.ProfilePreviewRepository.Candidate;
 import com.example.talentlink.repository.ProfilePreviewRepository.CertificateSummary;
 import com.example.talentlink.repository.StudentProjectRepository.Project;
 import com.example.talentlink.repository.StudentSkillRepository.RatedSkill;
+import com.example.talentlink.service.NotificationService;
 import com.example.talentlink.service.ProfilePreviewService;
 import com.example.talentlink.service.ProfilePreviewService.Preview;
 import com.example.talentlink.service.StudentEducationService.Education;
@@ -49,6 +50,7 @@ class ProfilePreviewMvcTest {
     @Autowired MockMvc mvc;
     @MockitoBean UserDetailsService users;
     @MockitoBean ProfilePreviewService previews;
+    @MockitoBean(name = "notificationService") NotificationService notifications;
     @MockitoBean(answers = org.mockito.Answers.RETURNS_DEEP_STUBS) JdbcClient jdbc;
 
     @Test

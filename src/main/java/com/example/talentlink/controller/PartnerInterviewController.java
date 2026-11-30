@@ -32,10 +32,13 @@ public class PartnerInterviewController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "1") int page, Principal principal, Model model) {
+    public String list(@RequestParam(defaultValue = "1") int page, @RequestParam(required = false) Long requestId,
+            Principal principal, Model model) {
         int current = Math.max(page, 1);
-        var rows = requests.listOwn(principal.getName(), ((long) current - 1) * PAGE_SIZE, PAGE_SIZE + 1);
-        model.addAttribute("page", current);
+        var rows = requests.listOwn(principal.getName(), requestId, requestId == null ? ((long) current - 1) * PAGE_SIZE : 0,
+                PAGE_SIZE + 1);
+        model.addAttribute("page", requestId == null ? current : 1);
+        model.addAttribute("requestId", requestId);
         model.addAttribute("rows", rows.subList(0, Math.min(PAGE_SIZE, rows.size())));
         model.addAttribute("hasNext", rows.size() > PAGE_SIZE);
         model.addAttribute("interviewTimes", interviews);

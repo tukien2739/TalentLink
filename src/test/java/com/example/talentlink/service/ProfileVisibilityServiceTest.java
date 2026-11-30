@@ -31,7 +31,7 @@ class ProfileVisibilityServiceTest {
     private final StudentEducationService educations = mock(StudentEducationService.class);
     private final StudentSkillRepository skills = mock(StudentSkillRepository.class);
     private final ProfileVisibilityService service =
-            new ProfileVisibilityService(visibility, completion, profiles, educations, skills);
+            new ProfileVisibilityService(visibility, completion, profiles, educations, skills, mock(NotificationService.class));
 
     @ParameterizedTest
     @CsvSource({"PRIVATE,true", "REJECTED,true", "PENDING,false", "PUBLIC,false"})

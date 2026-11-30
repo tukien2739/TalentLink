@@ -17,7 +17,8 @@
                th:text="|Lý do từ chối: ${entry.declineReason()}|"></p>
         </li>
     </ul>
-    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang yêu cầu phỏng vấn">
+    <a th:if="${requestId != null}" class="btn btn-outline-secondary" th:href="@{/partner/interviews}">Xem tất cả yêu cầu</a>
+    <nav th:if="${requestId == null}" class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang yêu cầu phỏng vấn">
         <a class="btn btn-outline-secondary" th:if="${page > 1}"
            th:href="@{/partner/interviews(page=${page - 1})}">Trang trước</a>
         <span th:text="|Trang ${page}|"></span>
