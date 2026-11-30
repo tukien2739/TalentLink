@@ -96,8 +96,9 @@ Mục **Học vấn** trên cùng trang cho phép thêm, sửa và xác nhận x
 ## Quy ước làm việc nhóm
 
 - Đặt tên nhánh `feature/<tên-task>`. Khi task có mã, dùng dạng `feature/<mã-task-viết-thường>-<tên-ngắn>`, ví dụ `feature/t4e791f-bootstrap-talentlink`.
-- Viết commit theo dạng `<loại>: <mã-task> <mô-tả>`. Dùng `feat` cho tính năng, `fix` cho sửa lỗi và `docs` cho tài liệu. Ví dụ `feat: T4E791F khởi tạo TalentLink`.
-- Mở PR từ nhánh feature vào `main`. Đặt mã task trong tiêu đề PR và điền kết quả kiểm tra theo [mẫu PR](.github/pull_request_template.md).
+- Khi task có mã, viết commit theo dạng `<loại>: <mã-task> <mô-tả>`. Dùng `feat` cho tính năng, `fix` cho sửa lỗi và `docs` cho tài liệu. Ví dụ `feat: T4E791F khởi tạo TalentLink`.
+- Mở PR từ nhánh feature vào base được giao. PR tích hợp nội bộ Sprint 2 mặc định vào `integration/sprint-2`. Yêu cầu nộp bài chính thức vẫn theo chỉ dẫn của giảng viên.
+- Đặt mã task trong tiêu đề PR khi có mã và điền kết quả kiểm tra theo [mẫu PR](.github/pull_request_template.md). Quy trình dành cho AI Coding Agent được ghi trong [AGENTS.md](AGENTS.md).
 - Mỗi PR vào `main` cần ít nhất một thành viên khác phê duyệt trước khi merge. Quy tắc bảo vệ `main` trên GitHub thực thi yêu cầu này.
 
 ## Layout cho trang mới
