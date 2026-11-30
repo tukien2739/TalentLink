@@ -29,23 +29,26 @@ public class InterviewWorkflowController {
     }
 
     @GetMapping(ADMIN)
-    public String admin(@RequestParam(defaultValue = "1") int page, Principal principal, Model model) {
-        return list(page, principal, model, true);
+    public String admin(@RequestParam(defaultValue = "1") int page, @RequestParam(required = false) Long requestId,
+            Principal principal, Model model) {
+        return list(page, requestId, principal, model, true);
     }
 
     @GetMapping(STUDENT)
-    public String student(@RequestParam(defaultValue = "1") int page, Principal principal, Model model) {
-        return list(page, principal, model, false);
+    public String student(@RequestParam(defaultValue = "1") int page, @RequestParam(required = false) Long requestId,
+            Principal principal, Model model) {
+        return list(page, requestId, principal, model, false);
     }
 
-    private String list(int page, Principal principal, Model model, boolean admin) {
-        int current = Math.max(page, 1);
+    private String list(int page, Long requestId, Principal principal, Model model, boolean admin) {
+        int current = requestId == null ? Math.max(page, 1) : 1;
         long offset = ((long) current - 1) * PAGE_SIZE;
-        var rows = admin ? requests.listForAdmin(principal.getName(), offset, PAGE_SIZE + 1)
-                : requests.listForStudent(principal.getName(), offset, PAGE_SIZE + 1);
+        var rows = admin ? requests.listForAdmin(principal.getName(), requestId, offset, PAGE_SIZE + 1)
+                : requests.listForStudent(principal.getName(), requestId, offset, PAGE_SIZE + 1);
         model.addAttribute("rows", rows.subList(0, Math.min(PAGE_SIZE, rows.size())));
         model.addAttribute("hasNext", rows.size() > PAGE_SIZE);
         model.addAttribute("page", current);
+        model.addAttribute("requestId", requestId);
         model.addAttribute("admin", admin);
         model.addAttribute("listPath", admin ? ADMIN : STUDENT);
         model.addAttribute("title", admin ? "Xử lý yêu cầu phỏng vấn" : "Lời mời phỏng vấn");

@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.OptionalLong;
 
 import com.example.talentlink.dto.InterviewRequestForm;
 import com.example.talentlink.exception.BusinessRuleException;
@@ -24,9 +25,11 @@ public class InterviewRequestService {
     private static final String DUPLICATE = "Ứng viên đã có yêu cầu phỏng vấn đang xử lý.";
 
     private final InterviewRequestRepository requests;
+    private final NotificationService notifications;
 
-    public InterviewRequestService(InterviewRequestRepository requests) {
+    public InterviewRequestService(InterviewRequestRepository requests, NotificationService notifications) {
         this.requests = requests;
+        this.notifications = notifications;
     }
 
     public String publicCandidateName(long id) {
@@ -44,14 +47,16 @@ public class InterviewRequestService {
         }
         requests.lockPublicCandidateName(profileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ công khai."));
+        OptionalLong created;
         try {
-            if (requests.add(owner, profileId, form, toUtc(form.proposedAt()))) {
-                return;
-            }
+            created = requests.add(owner, profileId, form, toUtc(form.proposedAt()));
         } catch (DuplicateKeyException exception) {
             throw new BusinessRuleException(DUPLICATE);
         }
-        throw new BusinessRuleException(DUPLICATE);
+        if (created.isEmpty()) {
+            throw new BusinessRuleException(DUPLICATE);
+        }
+        notifications.interviewCreated(created.getAsLong());
     }
 
     public boolean isFuture(LocalDateTime proposedAt) {
@@ -62,10 +67,12 @@ public class InterviewRequestService {
         return proposedAt.atZone(LOCAL_ZONE).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
     }
 
+    @Transactional
     public void forward(String admin, long id) {
         if (!requests.forward(admin, id)) {
             throw new BusinessRuleException("Yêu cầu không còn chờ xử lý hoặc thời gian đề xuất đã qua.");
         }
+        notifications.interviewForwarded(id);
     }
 
     public void cancel(String admin, long id) {
@@ -74,10 +81,12 @@ public class InterviewRequestService {
         }
     }
 
+    @Transactional
     public void accept(String student, long id) {
         respond(student, id, true, "");
     }
 
+    @Transactional
     public void decline(String student, long id, String reason) {
         String text = reason == null ? "" : reason.strip();
         if (text.isBlank() || text.length() > 1000) {
@@ -90,6 +99,7 @@ public class InterviewRequestService {
         if (!requests.respond(student, id, accepted, reason)) {
             throw new BusinessRuleException("Yêu cầu không còn có thể phản hồi.");
         }
+        notifications.interviewResponded(id, accepted);
     }
 
     public boolean isFutureUtc(LocalDateTime utc) {
