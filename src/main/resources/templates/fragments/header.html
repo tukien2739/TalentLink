@@ -32,6 +32,9 @@
                         <a class="nav-link" th:href="@{/partner/shortlist}">Shortlist</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('PARTNER')">
+                        <a class="nav-link" th:href="@{/partner/interviews}">Phỏng vấn</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('PARTNER')">
                         <a class="nav-link" th:href="@{/partner/company}">Thông tin công ty</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('ADMIN')">

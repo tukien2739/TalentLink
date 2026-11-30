@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Yêu cầu phỏng vấn · TalentLink', ~{::#interviews})}">
+<body>
+<section id="interviews" class="col-lg-9 mx-auto">
+    <h1 class="h2 mb-4">Yêu cầu phỏng vấn đã gửi</h1>
+    <p th:if="${rows.isEmpty()}">Không có yêu cầu trên trang này.</p>
+    <ul class="list-group mb-3" th:unless="${rows.isEmpty()}">
+        <li class="list-group-item text-break" th:each="entry : ${rows}" th:attr="data-request-id=${entry.id()}">
+            <h2 class="h5" th:text="${entry.jobTitle()} ?: 'Yêu cầu phỏng vấn'"></h2>
+            <p class="mb-1" th:text="${entry.candidateName()} ?: 'Hồ sơ không còn công khai'"></p>
+            <p class="mb-1" th:text="${entry.status().label()}"></p>
+            <p class="mb-1" th:if="${entry.meetingMode() != null}" th:text="${entry.meetingMode().label()}"></p>
+            <p class="mb-1" th:text="${interviewTimes.displayTime(entry.scheduledAt())}"></p>
+            <p class="mb-0" th:if="${entry.message() != null}" th:text="${entry.message()}"></p>
+        </li>
+    </ul>
+    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang yêu cầu phỏng vấn">
+        <a class="btn btn-outline-secondary" th:if="${page > 1}"
+           th:href="@{/partner/interviews(page=${page - 1})}">Trang trước</a>
+        <span th:text="|Trang ${page}|"></span>
+        <a class="btn btn-outline-secondary" th:if="${hasNext}"
+           th:href="@{/partner/interviews(page=${page + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>
