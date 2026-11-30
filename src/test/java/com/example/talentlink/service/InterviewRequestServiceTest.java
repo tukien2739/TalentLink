@@ -23,6 +23,20 @@ class InterviewRequestServiceTest {
     private final InterviewRequestService service = new InterviewRequestService(repository);
 
     @Test
+    void blankDeclineReasonDoesNotWrite() {
+        assertThrows(BusinessRuleException.class, () -> service.decline("student@example.test", 1, "  "));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void responseRejectsStaleStateAndUsesTrimmedReason() {
+        when(repository.respond("student@example.test", 1, false, "Bận lịch"))
+                .thenReturn(true).thenReturn(false);
+        service.decline("student@example.test", 1, "  Bận lịch ");
+        assertThrows(BusinessRuleException.class, () -> service.decline("student@example.test", 1, "Bận lịch"));
+    }
+
+    @Test
     void convertsVietnameseLocalTimeToUtcAndBack() {
         var time = LocalDateTime.of(2034, 8, 5, 9, 30);
         var utc = InterviewRequestService.toUtc(time);
