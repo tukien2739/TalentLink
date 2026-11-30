@@ -25,6 +25,9 @@
                     <li class="nav-item" sec:authorize="hasRole('PARTNER')">
                         <a class="nav-link" th:href="@{/partner}">Khu vực đối tác tuyển dụng</a>
                     </li>
+                    <li class="nav-item" sec:authorize="hasRole('PARTNER')">
+                        <a class="nav-link" th:href="@{/partner/company}">Thông tin công ty</a>
+                    </li>
                     <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/admin/users}">Quản trị tài khoản</a>
                     </li>
