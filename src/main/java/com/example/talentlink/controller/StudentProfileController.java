@@ -2,10 +2,12 @@ package com.example.talentlink.controller;
 
 import com.example.talentlink.dto.StudentProfileForm;
 import com.example.talentlink.dto.StudentSkillForm;
+import com.example.talentlink.exception.BusinessRuleException;
 import com.example.talentlink.repository.SkillRepository;
 import com.example.talentlink.repository.StudentSkillRepository.RatedSkill;
 import com.example.talentlink.repository.StudentSkillRepository;
 import com.example.talentlink.service.ProfileCompletionService;
+import com.example.talentlink.service.ProfileVisibilityService;
 import com.example.talentlink.service.StudentAvatarService;
 import com.example.talentlink.service.StudentEducationService;
 import com.example.talentlink.service.StudentProfileService;
@@ -44,16 +46,18 @@ public class StudentProfileController {
     private final StudentAvatarService avatars;
     private final StudentEducationService educations;
     private final ProfileCompletionService completion;
+    private final ProfileVisibilityService visibility;
 
     public StudentProfileController(StudentProfileService profiles, SkillRepository catalog,
             StudentSkillRepository skills, StudentAvatarService avatars,
-            StudentEducationService educations, ProfileCompletionService completion) {
+            StudentEducationService educations, ProfileCompletionService completion, ProfileVisibilityService visibility) {
         this.profiles = profiles;
         this.catalog = catalog;
         this.skills = skills;
         this.avatars = avatars;
         this.educations = educations;
         this.completion = completion;
+        this.visibility = visibility;
     }
 
     @GetMapping("/me/profile/avatar")
@@ -96,7 +100,9 @@ public class StudentProfileController {
         populateAvatar(principal, model, savedProfile.fullName());
         var ownEducation = educations.listOwn(email);
         var ownSkills = skills.findOwn(email);
-        model.addAttribute("profileCompletion", completion.forOwner(email, savedProfile, ownEducation, ownSkills));
+        var profileCompletion = completion.forOwner(email, savedProfile, ownEducation, ownSkills);
+        model.addAttribute("profileCompletion", profileCompletion);
+        model.addAttribute("submission", visibility.status(email, profileCompletion.percentage(), ownSkills));
         model.addAttribute("educations", ownEducation);
         model.addAttribute("skillGroups", ownSkills.stream()
                 .collect(Collectors.groupingBy(RatedSkill::category, LinkedHashMap::new, Collectors.toList())));
@@ -128,6 +134,28 @@ public class StudentProfileController {
         profiles.updateOwnProfile(principal.getName(), form);
         redirect.addFlashAttribute("successMessage", "Đã lưu hồ sơ của bạn.");
         return "redirect:/me/profile";
+    }
+
+    @PostMapping("/me/profile/submit")
+    public String submit(Principal principal, RedirectAttributes redirect) {
+        try {
+            visibility.submit(principal.getName());
+            redirect.addFlashAttribute("successMessage", "Đã gửi hồ sơ để duyệt.");
+        } catch (BusinessRuleException exception) {
+            redirect.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/me/profile#publication";
+    }
+
+    @PostMapping("/me/profile/withdraw")
+    public String withdraw(Principal principal, RedirectAttributes redirect) {
+        try {
+            visibility.withdraw(principal.getName());
+            redirect.addFlashAttribute("successMessage", "Hồ sơ đã chuyển về Riêng tư.");
+        } catch (BusinessRuleException exception) {
+            redirect.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/me/profile#publication";
     }
 
     @PostMapping("/me/profile/skills")
