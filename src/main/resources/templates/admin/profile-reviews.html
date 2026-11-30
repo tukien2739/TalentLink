@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Hồ sơ chờ duyệt · TalentLink', ~{::#review-queue})}">
+<body>
+<section id="review-queue" class="col-lg-9 mx-auto">
+    <h1 class="h2 mb-4">Hồ sơ chờ duyệt</h1>
+    <p th:if="${queue.rows().isEmpty()}">Không có hồ sơ chờ duyệt trên trang này.</p>
+    <ul class="list-group mb-3" th:unless="${queue.rows().isEmpty()}">
+        <li class="list-group-item text-break" th:each="row : ${queue.rows()}">
+            <a class="fw-semibold" th:href="@{/admin/reviews/{id}(id=${row.id()})}" th:text="${row.fullName()}"></a>
+            <p class="text-body-secondary mb-0" th:text="${row.desiredPosition()}"></p>
+        </li>
+    </ul>
+    <nav aria-label="Phân trang hồ sơ chờ duyệt" class="d-flex flex-wrap gap-2 align-items-center">
+        <a class="btn btn-outline-secondary" th:if="${page > 1}"
+           th:href="@{/admin/reviews(page=${page - 1})}">Trang trước</a>
+        <span th:text="|Trang ${page}|"></span>
+        <a class="btn btn-outline-secondary" th:if="${queue.hasNext()}"
+           th:href="@{/admin/reviews(page=${page + 1})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

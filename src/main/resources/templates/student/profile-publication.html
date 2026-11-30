@@ -5,6 +5,9 @@
          th:fragment="status(submission)">
     <h2 id="publication-title" class="h5">Trạng thái hồ sơ</h2>
     <p class="fw-semibold" th:text="${submission.visibility().label()}"></p>
+    <p class="text-break" th:if="${submission.rejectionReason() != null}">
+        <strong>Lý do từ chối:</strong> <span th:text="${submission.rejectionReason()}"></span>
+    </p>
     <ul th:if="${submission.showSubmit() and !submission.canSubmit()}" id="publication-requirements">
         <li th:each="requirement : ${submission.missingRequirements()}" th:text="${requirement}"></li>
     </ul>
