@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="my-3" th:fragment="actions(profileId, savedIds, returnTo)">
+    <form th:if="${savedIds.contains(profileId)}"
+          th:action="@{/partner/shortlist/{id}/remove(id=${profileId})}" method="post">
+        <input type="hidden" name="returnTo" th:value="${returnTo}">
+        <button class="btn btn-outline-secondary" type="submit">Bỏ khỏi shortlist</button>
+    </form>
+    <form th:unless="${savedIds.contains(profileId)}"
+          th:action="@{/partner/shortlist/{id}/add(id=${profileId})}" method="post"
+          th:with="invalid=${profileId == shortlistNoteProfile}">
+        <input type="hidden" name="returnTo" th:value="${returnTo}">
+        <label class="form-label" th:for="|shortlist-note-${profileId}|">Ghi chú riêng</label>
+        <textarea class="form-control mb-2" th:id="|shortlist-note-${profileId}|"
+                  th:classappend="${invalid} ? 'is-invalid'" name="note" rows="2" maxlength="1000"
+                  th:attr="aria-invalid=${invalid},aria-describedby=${invalid} ? |shortlist-error-${profileId}| : null"
+                  th:text="${invalid} ? ${shortlistNoteInput} : ''"></textarea>
+        <div class="text-danger mb-2" th:if="${invalid}" th:id="|shortlist-error-${profileId}|"
+             th:text="${shortlistNoteError}"></div>
+        <button class="btn btn-outline-brand" type="submit">Lưu vào shortlist</button>
+    </form>
+</div>
+</body>
+</html>

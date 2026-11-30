@@ -63,6 +63,7 @@
                 <p class="mb-1" th:text="${candidate.desiredPosition()}"></p>
                 <p class="mb-1" th:text="${candidate.preferredLocation()}"></p>
                 <span th:text="|Mức hoàn thiện ${candidate.completion()}%|"></span>
+                <div th:replace="~{partner/candidate-shortlist-form :: actions(${candidate.id()}, ${savedIds}, ${shortlistReturn})}"></div>
             </li>
         </ul>
         <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Phân trang ứng viên">
