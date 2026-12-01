@@ -85,11 +85,11 @@ public class StudentProjectController {
 
     private void validateLinks(StudentProjectForm form, BindingResult errors) {
         if (!errors.hasFieldErrors("githubUrl") && !StudentProjectForm.validUrl(form.githubUrl(), true)) {
-            errors.rejectValue("githubUrl", "invalidUrl", "Nhập URL GitHub hợp lệ (http hoặc https).");
+            errors.rejectValue("githubUrl", "invalidUrl", "Nhập liên kết GitHub hợp lệ (HTTP hoặc HTTPS).");
         }
         if (form.demoUrl() != null && !form.demoUrl().isBlank() && !errors.hasFieldErrors("demoUrl")
                 && !StudentProjectForm.validUrl(form.demoUrl(), false)) {
-            errors.rejectValue("demoUrl", "invalidUrl", "Nhập URL demo hợp lệ (http hoặc https).");
+            errors.rejectValue("demoUrl", "invalidUrl", "Nhập liên kết bản trình diễn hợp lệ (HTTP hoặc HTTPS).");
         }
     }
 

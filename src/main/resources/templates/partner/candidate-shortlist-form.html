@@ -5,7 +5,7 @@
     <form th:if="${savedIds.contains(profileId)}"
           th:action="@{/partner/shortlist/{id}/remove(id=${profileId})}" method="post">
         <input type="hidden" name="returnTo" th:value="${returnTo}">
-        <button class="btn btn-outline-secondary" type="submit">Bỏ khỏi shortlist</button>
+        <button class="btn btn-outline-secondary" type="submit">Bỏ lưu ứng viên</button>
     </form>
     <form th:unless="${savedIds.contains(profileId)}"
           th:action="@{/partner/shortlist/{id}/add(id=${profileId})}" method="post"
@@ -18,7 +18,7 @@
                   th:text="${invalid} ? ${shortlistNoteInput} : ''"></textarea>
         <div class="text-danger mb-2" th:if="${invalid}" th:id="|shortlist-error-${profileId}|"
              th:text="${shortlistNoteError}"></div>
-        <button class="btn btn-outline-brand" type="submit">Lưu vào shortlist</button>
+        <button class="btn btn-outline-brand" type="submit">Lưu ứng viên</button>
     </form>
 </div>
 </body>

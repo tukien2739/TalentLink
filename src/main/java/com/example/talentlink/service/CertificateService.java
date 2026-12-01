@@ -43,7 +43,7 @@ public class CertificateService {
     public void add(String email, CertificateForm form) throws IOException {
         MultipartFile upload = form.evidence();
         if (upload == null || upload.isEmpty() || upload.getSize() > MAX_BYTES) {
-            throw new InvalidEvidence("Chọn một file minh chứng có dung lượng tối đa 5 MB.");
+            throw new InvalidEvidence("Chọn một tệp minh chứng có dung lượng tối đa 5 MB.");
         }
         String filename = upload.getOriginalFilename();
         int dot = filename == null ? -1 : filename.lastIndexOf('.');
@@ -52,7 +52,7 @@ public class CertificateService {
         byte[] bytes = upload.getBytes();
         if (type == null || !type.toString().equalsIgnoreCase(upload.getContentType())
                 || bytes.length > MAX_BYTES || !hasSignature(extension, bytes)) {
-            throw new InvalidEvidence("File minh chứng phải là PDF, JPG hoặc PNG hợp lệ và tối đa 5 MB.");
+            throw new InvalidEvidence("Tệp minh chứng phải là PDF, JPG hoặc PNG hợp lệ và tối đa 5 MB.");
         }
 
         String key = UUID.randomUUID() + "." + extension;
