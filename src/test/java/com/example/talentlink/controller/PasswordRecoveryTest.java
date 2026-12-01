@@ -5,13 +5,16 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Optional;
 
+import com.example.talentlink.config.MailhogConfig;
 import com.example.talentlink.service.AccountPasswordService;
+import com.example.talentlink.service.MailhogDelivery;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,13 +50,52 @@ class PasswordRecoveryTest {
     }
 
     @Test
+    void mailhogRequiresLocalDevelopmentAndUsesOnlyLoopbackSmtp() {
+        var runner = new ApplicationContextRunner().withUserConfiguration(MailhogConfig.class);
+        for (String profiles : new String[]{"dev", "mailhog", "dev,mailhog,prod", "dev,mailhog,production",
+                "dev,mailhog,staging", "dev,mailhog,shared"}) {
+            runner.withPropertyValues("spring.profiles.active=" + profiles, "server.address=127.0.0.1")
+                    .run(context -> assertThat(context).doesNotHaveBean(JavaMailSenderImpl.class));
+        }
+        runner.withPropertyValues("spring.profiles.active=dev,mailhog", "server.address=0.0.0.0")
+                .run(context -> assertThat(context).doesNotHaveBean(JavaMailSenderImpl.class));
+        runner.withPropertyValues("spring.profiles.active=dev,mailhog", "server.address=127.0.0.1")
+                .run(context -> {
+                    var sender = context.getBean("mailhogSender", JavaMailSenderImpl.class);
+                    assertThat(sender.getHost()).isEqualTo("127.0.0.1");
+                    assertThat(sender.getPort()).isEqualTo(1025);
+                });
+    }
+
+    @Test
+    void mailRecoveryKeepsUnknownAccountResponseAndCodePrivate() throws Exception {
+        var passwords = mock(AccountPasswordService.class);
+        var mail = mock(MailhogDelivery.class);
+        String known = "otp-mail@example.invalid";
+        String unknown = "unknown@example.invalid";
+        String code = "736294";
+        when(passwords.issueResetCode(known)).thenReturn(Optional.of(code));
+        var mvc = standaloneSetup(new PasswordRecoveryController(passwords, "", Optional.of(mail))).build();
+
+        var issued = mvc.perform(post("/forgot-password").param("email", known))
+                .andExpect(redirectedUrl("/reset-password")).andReturn();
+        var withheld = mvc.perform(post("/forgot-password").param("email", unknown))
+                .andExpect(redirectedUrl("/reset-password")).andReturn();
+
+        assertThat(issued.getFlashMap().toString()).doesNotContain(code);
+        assertThat(issued.getFlashMap().get("infoMessage")).isEqualTo(withheld.getFlashMap().get("infoMessage"));
+        org.mockito.Mockito.verify(mail).resetCode(known, code);
+        org.mockito.Mockito.verifyNoMoreInteractions(mail);
+    }
+
+    @Test
     void deliversCodeOnlyToPrivateMailbox(CapturedOutput output) throws Exception {
         Files.setPosixFilePermissions(mailbox, PosixFilePermissions.fromString("rwx------"));
         var passwords = mock(AccountPasswordService.class);
         String email = "otp-fixture@example.invalid";
         String code = "736294";
         when(passwords.issueResetCode(email)).thenReturn(Optional.of(code));
-        var mvc = standaloneSetup(new PasswordRecoveryController(passwords, mailbox)).build();
+        var mvc = standaloneSetup(new PasswordRecoveryController(passwords, mailbox.toString(), Optional.empty())).build();
 
         var result = mvc.perform(post("/forgot-password").param("email", email))
                 .andExpect(redirectedUrl("/reset-password")).andReturn();
@@ -77,7 +119,7 @@ class PasswordRecoveryTest {
         String code = "736294";
         String password = "fixture-password";
         when(passwords.reset(email, code, password)).thenReturn(true, false);
-        var mvc = standaloneSetup(new PasswordRecoveryController(passwords, mailbox))
+        var mvc = standaloneSetup(new PasswordRecoveryController(passwords, mailbox.toString(), Optional.empty()))
                 .setViewResolvers(new InternalResourceViewResolver("/views/", ".html")).build();
 
         mvc.perform(post("/reset-password").param("email", email).param("code", code).param("newPassword", password))

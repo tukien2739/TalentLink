@@ -84,6 +84,13 @@ public class NotificationRepository {
                 """, requestId, event);
     }
 
+    public List<String> interviewRecipients(long requestId, NotificationEvent event) {
+        return jdbc.sql("""
+                SELECT DISTINCT u.email FROM notifications n JOIN users u ON u.id = n.user_id
+                WHERE n.reference_id = :id AND n.type = :type AND NOT u.is_locked
+                """).param("id", requestId).param("type", event.name()).query(String.class).list();
+    }
+
     private void insert(String recipients, long refId, NotificationEvent event) {
         jdbc.sql(INSERT + recipients).param("referenceId", refId).param("type", event.name())
                 .param("title", event.title()).param("body", event.body()).update();

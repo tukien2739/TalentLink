@@ -20,7 +20,7 @@ class NotificationServiceTest {
 
     private static final String OWNER = "owner@example.test";
     private final NotificationRepository repository = mock(NotificationRepository.class);
-    private final NotificationService service = new NotificationService(repository);
+    private final NotificationService service = new NotificationService(repository, mock(org.springframework.context.ApplicationEventPublisher.class));
 
     @ParameterizedTest
     @CsvSource({
