@@ -1,0 +1,43 @@
+name: Sprint CI
+on:
+  pull_request:
+    branches: [main, integration/sprint-2]
+  push:
+    branches: [main, integration/sprint-2]
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and test
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Start app and MySQL
+        run: docker compose up --build -d
+      - name: Check HTTP, Flyway and writable storage
+        run: |
+          curl --fail --silent --show-error --max-time 5 --retry 30 --retry-delay 2 --retry-max-time 90 --retry-all-errors \
+            -o /tmp/talentlink-home.html http://127.0.0.1:8080/
+          grep -q 'TalentLink' /tmp/talentlink-home.html
+          docker compose logs app | grep -q 'Successfully applied'
+          docker compose exec -T app sh -ec 'test -w /app/uploads/certificates && test -w /app/uploads/company-logos'
+      - if: failure()
+        run: docker compose logs app
+      - if: always()
+        run: docker compose down -v
