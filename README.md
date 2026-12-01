@@ -2,6 +2,8 @@
 
 ## Chạy trên máy local
 
+Cần Git, JDK 17 và MySQL 8.4. Repo có Maven Wrapper, nên không cần cài Maven riêng.
+
 Cài JDK 17 và đặt `JAVA_HOME` trỏ đến JDK đó. Trên macOS, có thể chạy `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"`. Từ thư mục gốc của dự án, chạy `./mvnw --version` (Windows dùng `.\mvnw.cmd --version`) để xác nhận Maven dùng Java 17. Maven Wrapper sẽ tải phiên bản Maven của dự án nếu máy chưa có bản đã tải.
 
 Khởi động MySQL. Nếu chưa có database và tài khoản cho TalentLink, đăng nhập bằng tài khoản quản trị MySQL và chạy khối SQL sau. Đổi `your-local-password` thành mật khẩu bạn chọn.
@@ -34,7 +36,7 @@ Trên Windows, dùng `.\mvnw.cmd clean package` và `.\mvnw.cmd spring-boot:run`
 
 Mở `http://localhost:8080/`. Trang chủ trả HTTP 200 cho khách, dùng layout chung và có tiêu đề tab **TalentLink**.
 
-Profile `dev` lấy cấu hình kết nối từ `application-dev.properties`. Khi chạy trên database trống, Flyway chạy V1 trong `src/main/resources/db/migration` để tạo 13 bảng và V2 trong `src/main/resources/db/dev` để nạp dữ liệu giả lập. V2 được cấu hình riêng cho profile `dev`. Hibernate kiểm tra schema khi khởi động với `ddl-auto=validate`.
+Profile `dev` lấy cấu hình kết nối từ `application-dev.properties`. Flyway chạy các migration trong `src/main/resources/db/migration` và nạp dữ liệu giả lập từ V2 trong `src/main/resources/db/dev`. Hibernate kiểm tra schema khi khởi động với `ddl-auto=validate`. Dùng schema riêng cho demo để không ghi vào dữ liệu đang dùng.
 
 ### Chạy trực tiếp từ IntelliJ IDEA
 
@@ -63,7 +65,7 @@ Mở `http://localhost:8080/login` và nhập email cùng mật khẩu mẫu `Ta
 
 V2 tạo một công ty cho mỗi đối tác, 15 hồ sơ sinh viên có học vấn, kỹ năng, dự án và chứng chỉ, cùng 30 kỹ năng trong danh mục. Bộ dữ liệu còn có các ví dụ về lịch sử duyệt, danh sách lưu, lời mời phỏng vấn, thông báo và lượt xem.
 
-Mỗi tài khoản được chuyển tới trang chủ theo quyền sau khi đăng nhập. `ADMIN` vào `/admin`, `PARTNER` vào `/partner`, và `STUDENT` vào `/me`. Ứng dụng ánh xạ `RECRUITER` và `CANDIDATE` trong MySQL thành quyền `PARTNER` và `STUDENT`.
+Mỗi tài khoản được chuyển tới trang chủ theo quyền sau khi đăng nhập. `ADMIN` vào dashboard `/admin`, `PARTNER` vào `/partner`, và `STUDENT` vào `/me`. Ứng dụng ánh xạ `RECRUITER` và `CANDIDATE` trong MySQL thành quyền `PARTNER` và `STUDENT`.
 
 Tùy chọn **Giữ đăng nhập** có hiệu lực 14 ngày. Đặt biến môi trường `TALENTLINK_REMEMBER_ME_KEY` bằng một giá trị ngẫu nhiên riêng nếu cần giữ hiệu lực cookie qua lần khởi động lại. Khi biến này trống, Spring Security tạo khóa mới khi ứng dụng khởi động. Đăng xuất kết thúc phiên và xóa cookie ghi nhớ trong trình duyệt.
 
@@ -92,6 +94,15 @@ Khóa hoặc mở khóa cần xác nhận trên trang riêng. Quản trị viên
 Sinh viên đăng nhập rồi mở `/me/profile` để xem và cập nhật hồ sơ của mình. Họ tên là trường bắt buộc. Ngày sinh dùng định dạng `YYYY-MM-DD`. Số điện thoại nhận 10 chữ số bắt đầu bằng `0` hoặc định dạng quốc tế bắt đầu bằng `+`. V6 bổ sung ngày sinh, số điện thoại, vị trí và nơi làm việc mong muốn cho bảng `profiles`.
 
 Mục **Học vấn** trên cùng trang cho phép thêm, sửa và xác nhận xóa. Nhập ngày theo `YYYY-MM-DD` và để trống ngày kết thúc nếu đang học. GPA là tùy chọn, nhận giá trị từ 0 đến 4. Migration V7 bổ sung cột GPA và kiểm tra miền giá trị trong MySQL.
+
+## Demo Sprint 2
+
+[Kịch bản bảo vệ 15 phút, dữ liệu mẫu và bộ ảnh](docs/demo.md) đi qua ba vai trò, từ đăng ký sinh viên đến chốt lịch phỏng vấn.
+
+| Sinh viên | Đối tác | Quản trị |
+|---|---|---|
+| [Hồ sơ sinh viên](docs/demo/screens/student-profile.png) | [Tìm ứng viên](docs/demo/screens/partner-search.png) | [Dashboard thống kê](docs/demo/screens/admin-dashboard.png) |
+| [Lời mời phỏng vấn](docs/demo/screens/student-interviews.png) | [Chi tiết ứng viên](docs/demo/screens/partner-candidate.png) | [Xử lý phỏng vấn](docs/demo/screens/admin-interviews.png) |
 
 ## Quy ước làm việc nhóm
 
