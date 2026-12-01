@@ -135,3 +135,13 @@ Gọi fragment `fragments/layout :: page` với tiêu đề tab và phần nội
 Dùng `BusinessRuleException` khi thao tác vi phạm quy tắc nghiệp vụ và `ResourceNotFoundException` khi bản ghi không tồn tại. `GlobalExceptionHandler` hiển thị trang tương ứng với HTTP 422, 404 hoặc 403 cho lỗi quyền truy cập. Spring Boot dùng các trang lỗi chung cho lỗi được chuyển qua `/error`, gồm lỗi 500. Nội dung trang lỗi dùng thông báo cố định dành cho người dùng.
 
 Khi một thao tác cần chuyển hướng, gọi `redirectAttributes.addFlashAttribute("successMessage", "Đã lưu thay đổi.")` hoặc dùng `errorMessage` cho lỗi, rồi trả về `redirect:` đến trang đích. Layout hiển thị thông báo ở lần mở trang đó. Đăng xuất và đăng nhập thất bại đã dùng cơ chế này.
+
+### Email thử nghiệm với MailHog
+
+Dùng dữ liệu giả và chỉ mở các cổng trên localhost. Chạy [MailHog](https://github.com/mailhog/MailHog) với cấu hình sau:
+
+```bash
+MailHog -smtp-bind-addr=127.0.0.1:1025 -api-bind-addr=127.0.0.1:8025 -ui-bind-addr=127.0.0.1:8025
+```
+
+Khởi động ứng dụng với `SPRING_PROFILES_ACTIVE=dev,mailhog` và `SERVER_ADDRESS=127.0.0.1`. Trong chế độ này, mã đặt lại mật khẩu và thông báo phỏng vấn đến hộp thư MailHog tại `http://127.0.0.1:8025`. SMTP cố định tại `127.0.0.1:1025`. Đóng MailHog sau khi thử và tránh dùng chức năng chuyển tiếp thư. Profile `dev,otp-local` vẫn dùng thư mục OTP riêng để kiểm thử không cần SMTP.

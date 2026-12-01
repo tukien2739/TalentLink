@@ -4,6 +4,7 @@ import com.example.talentlink.dto.ProfileReviewForm.Decision;
 import com.example.talentlink.exception.ResourceNotFoundException;
 import com.example.talentlink.model.NotificationEvent;
 import com.example.talentlink.repository.NotificationRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,8 +14,11 @@ public class NotificationService {
     static final String LIST_PATH = "/notifications";
     private final NotificationRepository notifications;
 
-    public NotificationService(NotificationRepository notifications) {
+    private final ApplicationEventPublisher events;
+
+    public NotificationService(NotificationRepository notifications, ApplicationEventPublisher events) {
         this.notifications = notifications;
+        this.events = events;
     }
 
     public long countUnread(String owner) {
@@ -47,14 +51,19 @@ public class NotificationService {
 
     public void interviewCreated(long id) {
         notifications.forAdmins(id, NotificationEvent.INTERVIEW_NEW);
+        events.publishEvent(new InterviewNotice(id, NotificationEvent.INTERVIEW_NEW));
     }
 
     public void interviewForwarded(long id) {
         notifications.forInterviewStudent(id, NotificationEvent.INTERVIEW_FORWARDED);
+        events.publishEvent(new InterviewNotice(id, NotificationEvent.INTERVIEW_FORWARDED));
     }
 
     public void interviewResponded(long id, boolean accepted) {
-        notifications.forInterviewPartner(id, accepted
-                ? NotificationEvent.INTERVIEW_ACCEPTED : NotificationEvent.INTERVIEW_DECLINED);
+        var event = accepted ? NotificationEvent.INTERVIEW_ACCEPTED : NotificationEvent.INTERVIEW_DECLINED;
+        notifications.forInterviewPartner(id, event);
+        events.publishEvent(new InterviewNotice(id, event));
     }
+
+    public record InterviewNotice(long requestId, NotificationEvent event) {}
 }
