@@ -58,7 +58,7 @@ public class PartnerShortlistController {
                     return "redirect:" + SEARCH;
                 }
             } catch (DuplicateKeyException exception) {
-                redirect.addFlashAttribute("infoMessage", "Ứng viên đã có trong shortlist.");
+                redirect.addFlashAttribute("infoMessage", "Ứng viên này đã được lưu.");
             }
         }
         return "redirect:" + safeReturn(form.returnTo(), profileId);
@@ -68,7 +68,7 @@ public class PartnerShortlistController {
     public String remove(@PathVariable long profileId, @RequestParam(required = false) String returnTo,
             Principal principal, RedirectAttributes redirect) {
         if (shortlists.remove(principal.getName(), profileId)) {
-            redirect.addFlashAttribute("successMessage", "Đã bỏ ứng viên khỏi shortlist.");
+            redirect.addFlashAttribute("successMessage", "Đã bỏ lưu ứng viên.");
         }
         return "redirect:" + safeReturn(returnTo, profileId);
     }

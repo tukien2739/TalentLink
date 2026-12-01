@@ -12,15 +12,17 @@
                 <canvas th:unless="${chart.rows().isEmpty()}" aria-hidden="true" hidden></canvas>
                 <details th:unless="${chart.rows().isEmpty()}" class="mt-2" open>
                     <summary>Xem bảng số liệu</summary>
-                    <table class="table table-sm mt-2 mb-0">
-                        <thead><tr><th scope="col">Mục</th><th scope="col">Số lượng</th></tr></thead>
-                        <tbody>
-                        <tr th:each="row : ${chart.rows()}" th:data-total="${row.total()}">
-                            <th scope="row" th:text="${row.label()}"></th>
-                            <td th:text="${row.total()}"></td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng số liệu">
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th scope="col">Mục</th><th scope="col">Số lượng</th></tr></thead>
+                            <tbody>
+                            <tr th:each="row : ${chart.rows()}" th:data-total="${row.total()}">
+                                <th scope="row" th:text="${row.label()}"></th>
+                                <td th:text="${row.total()}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </details>
             </section>
         </div>

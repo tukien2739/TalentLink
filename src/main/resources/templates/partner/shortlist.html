@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: page('Shortlist · TalentLink', ~{::#shortlist})}">
+      th:replace="~{fragments/layout :: page('Ứng viên đã lưu · TalentLink', ~{::#shortlist})}">
 <body>
 <section id="shortlist" class="col-lg-9 mx-auto">
-    <h1 class="h2 mb-4">Shortlist của tôi</h1>
+    <h1 class="h2 mb-4">Ứng viên đã lưu</h1>
     <p th:if="${rows.isEmpty()}">Không có ứng viên đã lưu trên trang này.</p>
     <ul class="list-group mb-3" th:unless="${rows.isEmpty()}">
         <li class="list-group-item text-break" th:each="entry : ${rows}" th:attr="data-profile-id=${entry.profileId()}">
@@ -14,11 +14,11 @@
             <p th:if="${entry.note() != null}" th:text="${entry.note()}"></p>
             <form method="post" th:action="@{/partner/shortlist/{id}/remove(id=${entry.profileId()})}">
                 <input type="hidden" name="returnTo" th:value="|/partner/shortlist?page=${page}|">
-                <button class="btn btn-outline-secondary" type="submit">Bỏ khỏi shortlist</button>
+                <button class="btn btn-outline-secondary" type="submit">Bỏ lưu ứng viên</button>
             </form>
         </li>
     </ul>
-    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang shortlist">
+    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang ứng viên đã lưu">
         <a class="btn btn-outline-secondary" th:if="${page > 1}"
            th:href="@{/partner/shortlist(page=${page - 1})}">Trang trước</a>
         <span th:text="|Trang ${page}|"></span>
