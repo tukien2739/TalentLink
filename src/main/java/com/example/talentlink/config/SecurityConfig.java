@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/register").permitAll()
                         .requestMatchers("/forgot-password", "/reset-password").anonymous()
                         .requestMatchers("/css/talentlink.css", "/webjars/bootstrap/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api-docs/**", "/webjars/swagger-ui/**").permitAll()
                         .requestMatchers("/me", "/me/**", "/candidate", "/candidate/**").hasRole("STUDENT")
                         .requestMatchers("/partner", "/partner/**", "/recruiter", "/recruiter/**").hasRole("PARTNER")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")

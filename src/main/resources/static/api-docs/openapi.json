@@ -1,0 +1,47 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "TalentLink · API tìm ứng viên", "version": "1.0"},
+  "servers": [{"url": ".."}],
+  "paths": {
+    "/api/candidates": {
+      "get": {
+        "summary": "Tìm hồ sơ ứng viên công khai",
+        "security": [{"PartnerKey": []}],
+        "parameters": [
+          {"name": "keyword", "in": "query", "description": "Họ tên hoặc vị trí mong muốn", "schema": {"type": "string", "maxLength": 150}},
+          {"name": "location", "in": "query", "description": "Nơi làm việc mong muốn", "schema": {"type": "string", "maxLength": 150}},
+          {"name": "skills", "in": "query", "style": "form", "explode": true, "description": "Mọi kỹ năng đã chọn phải đạt mức tối thiểu", "schema": {"type": "array", "maxItems": 30, "items": {"type": "integer", "format": "int64", "minimum": 1}}},
+          {"name": "minLevel", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 5, "default": 1}},
+          {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["RECENT", "COMPLETION"], "default": "RECENT"}},
+          {"name": "page", "in": "query", "description": "Mỗi trang có tối đa 10 kết quả", "schema": {"type": "integer", "minimum": 1, "default": 1}}
+        ],
+        "responses": {
+          "200": {"description": "Trang hồ sơ công khai", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["page", "hasNext", "rows"],
+            "properties": {
+              "page": {"type": "integer"},
+              "hasNext": {"type": "boolean"},
+              "rows": {"type": "array", "items": {"$ref": "#/components/schemas/Candidate"}}
+            }
+          }}}},
+          "400": {"description": "Bộ lọc không hợp lệ"},
+          "401": {"description": "API key thiếu, không hợp lệ hoặc không còn quyền đối tác"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"PartnerKey": {"type": "apiKey", "name": "X-API-Key", "in": "header"}},
+    "schemas": {"Candidate": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "integer", "format": "int64"},
+        "fullName": {"type": "string"},
+        "desiredPosition": {"type": "string", "nullable": true},
+        "preferredLocation": {"type": "string", "nullable": true},
+        "updatedAt": {"type": "string", "example": "2026-12-01T03:00:00"},
+        "completion": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    }}
+  }
+}
