@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!mvnw
+!pom.xml
+!.mvn/
+!.mvn/**
+!src/
+!src/main/
+!src/main/**

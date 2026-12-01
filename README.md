@@ -53,7 +53,16 @@ server.port=8081
 
 Điền mật khẩu local sau dấu `=` nếu tài khoản yêu cầu. Đặt `server.port` khác nhau nếu chạy nhiều worktree đồng thời. Chọn **TalentLink dev** trên thanh công cụ IntelliJ rồi bấm **Run** hoặc **Debug**. Mở `http://127.0.0.1:<server.port>/`.
 
-### Tài khoản mẫu trên profile dev
+#
+### Chạy bản demo bằng Docker Compose
+
+Cần Docker Engine hoặc Docker Desktop có Compose v2. Tại thư mục repo, chạy `docker compose up --build` rồi mở `http://127.0.0.1:8080`. Compose build ứng dụng JDK 17, chờ MySQL 8.4 sẵn sàng, sau đó Flyway tạo schema và nạp dữ liệu mẫu theo profile `dev`. Dùng các tài khoản mẫu bên dưới.
+
+MySQL chỉ có cổng nội bộ trong mạng Compose. Đây là cấu hình chạy demo cá nhân, với thông tin đăng nhập giả. Nếu 8080 đang dùng, chạy `TALENTLINK_HTTP_PORT=8084 docker compose up --build` với cổng local trống. Dùng `docker compose down` để dừng. Các volume giữ MySQL và tệp tải lên cho lần chạy sau.
+
+GitHub Actions chạy Maven JDK 17 và khởi động Compose để kiểm tra HTTP, Flyway và storage trên PR đến `integration/sprint-2` hoặc `main`, và sau cập nhật các nhánh đó.
+
+## Tài khoản mẫu trên profile dev
 
 Mở `http://localhost:8080/login` và nhập email cùng mật khẩu mẫu `TalentLinkDev2026!`. MySQL lưu hash BCrypt có salt riêng cho từng tài khoản. Chỉ dùng bộ dữ liệu và mật khẩu mẫu trên database phát triển.
 
