@@ -32,7 +32,7 @@ jobs:
         run: docker compose up --build -d
       - name: Check HTTP, Flyway and writable storage
         run: |
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused \
+          curl --fail --silent --show-error --max-time 5 --retry 30 --retry-delay 2 --retry-max-time 90 --retry-all-errors \
             -o /tmp/talentlink-home.html http://127.0.0.1:8080/
           grep -q 'TalentLink' /tmp/talentlink-home.html
           docker compose logs app | grep -q 'Successfully applied'
