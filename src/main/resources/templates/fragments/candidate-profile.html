@@ -52,7 +52,7 @@
                 <p class="mb-1" th:if="${project.technologies}" th:text="${project.technologies}"></p>
                 <p class="mb-1" th:if="${project.description}" th:text="${project.description}"></p>
                 <a class="me-2" th:if="${project.hasGithubLink()}" th:href="${project.githubUrl}">GitHub</a>
-                <a th:if="${project.hasDemoLink()}" th:href="${project.demoUrl}">Demo</a>
+                <a th:if="${project.hasDemoLink()}" th:href="${project.demoUrl}">Bản trình diễn</a>
             </li>
         </ul>
     </section>

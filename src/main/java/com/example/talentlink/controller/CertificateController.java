@@ -70,7 +70,7 @@ public class CertificateController {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String oversized(RedirectAttributes redirect) {
-        redirect.addFlashAttribute("evidenceError", "File minh chứng vượt quá dung lượng tối đa 5 MB.");
+        redirect.addFlashAttribute("evidenceError", "Tệp minh chứng vượt quá dung lượng tối đa 5 MB.");
         return LIST;
     }
 

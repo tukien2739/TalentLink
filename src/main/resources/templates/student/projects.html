@@ -11,7 +11,7 @@
         <dl class="mb-2">
             <dt>Vai trò</dt>
             <dd th:text="${project.projectRole}"></dd>
-            <dt>Công nghệ dùng</dt>
+            <dt>Công nghệ sử dụng</dt>
             <dd th:text="${project.technologies}"></dd>
             <dt>Mô tả</dt>
             <dd th:text="${project.description}" style="white-space: pre-wrap"></dd>
@@ -20,7 +20,7 @@
             <a th:if="${project.hasGithubLink()}" th:href="${project.githubUrl}" target="_blank"
                rel="noopener noreferrer">GitHub (tab mới)</a>
             <a th:if="${project.hasDemoLink()}" th:href="${project.demoUrl}" target="_blank"
-               rel="noopener noreferrer">Demo (tab mới)</a>
+               rel="noopener noreferrer">Bản trình diễn (thẻ mới)</a>
             <a class="btn btn-outline-secondary btn-sm" th:href="@{/me/profile/projects/{id}/edit(id=${project.id})}">Sửa</a>
             <form th:action="@{/me/profile/projects/{id}/remove(id=${project.id})}" method="post">
                 <button class="btn btn-outline-danger btn-sm" type="submit"
@@ -45,19 +45,19 @@
             <div class="invalid-feedback" id="projectRole-error" th:errors="*{projectRole}"></div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="technologies">Công nghệ dùng</label>
+            <label class="form-label" for="technologies">Công nghệ sử dụng</label>
             <input type="text" class="form-control" th:field="*{technologies}" th:errorclass="is-invalid"
                    maxlength="500" aria-describedby="technologies-error" required>
             <div class="invalid-feedback" id="technologies-error" th:errors="*{technologies}"></div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="githubUrl">Link GitHub</label>
+            <label class="form-label" for="githubUrl">Liên kết GitHub</label>
             <input type="url" class="form-control" th:field="*{githubUrl}" th:errorclass="is-invalid"
                    maxlength="2048" aria-describedby="githubUrl-error" required>
             <div class="invalid-feedback" id="githubUrl-error" th:errors="*{githubUrl}"></div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="demoUrl">Link demo (tuỳ chọn)</label>
+            <label class="form-label" for="demoUrl">Liên kết bản trình diễn (không bắt buộc)</label>
             <input type="url" class="form-control" th:field="*{demoUrl}" th:errorclass="is-invalid"
                    maxlength="2048" aria-describedby="demoUrl-error">
             <div class="invalid-feedback" id="demoUrl-error" th:errors="*{demoUrl}"></div>
