@@ -52,11 +52,6 @@ public class NavigationController {
         return "workspace";
     }
 
-    @GetMapping("/admin")
-    public String admin() {
-        return "redirect:/admin/users";
-    }
-
     @GetMapping("/candidate")
     public String previousStudentHome() {
         return "redirect:/me";

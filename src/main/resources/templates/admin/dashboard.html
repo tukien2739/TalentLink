@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Thống kê quản trị · TalentLink', ~{::#dashboard})}">
+<body>
+<section id="dashboard">
+    <h1 class="h2 mb-4">Thống kê quản trị</h1>
+    <div class="row row-cols-1 row-cols-xl-2 g-3">
+        <div class="col" th:each="chart, loop : ${charts}">
+            <section class="card h-100 p-3" th:attr="aria-labelledby=|chart-title-${loop.index}|,data-chart=${chart.type()}">
+                <h2 class="h5" th:id="|chart-title-${loop.index}|" th:text="${chart.title()}"></h2>
+                <p th:if="${chart.rows().isEmpty()}">Chưa có dữ liệu.</p>
+                <canvas th:unless="${chart.rows().isEmpty()}" aria-hidden="true" hidden></canvas>
+                <details th:unless="${chart.rows().isEmpty()}" class="mt-2" open>
+                    <summary>Xem bảng số liệu</summary>
+                    <table class="table table-sm mt-2 mb-0">
+                        <thead><tr><th scope="col">Mục</th><th scope="col">Số lượng</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${chart.rows()}" th:data-total="${row.total()}">
+                            <th scope="row" th:text="${row.label()}"></th>
+                            <td th:text="${row.total()}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </details>
+            </section>
+        </div>
+    </div>
+    <script defer th:src="@{/webjars/chartjs/dist/chart.umd.min.js}"></script>
+    <script defer th:src="@{/js/admin-dashboard.js}"></script>
+</section>
+</body>
+</html>
