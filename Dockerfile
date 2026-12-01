@@ -3,6 +3,12 @@ WORKDIR /build
 RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+RUN set -eu; \
+    for attempt in 1 2 3; do \
+        if ./mvnw --version; then exit 0; fi; \
+        if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 5))"; fi; \
+    done; \
+    exit 1
 COPY src/main/ src/main/
 RUN ./mvnw --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
 
