@@ -4,6 +4,7 @@
 <body>
 <section id="candidate-detail" class="col-lg-9 mx-auto">
     <a class="btn btn-outline-brand mb-3" th:href="@{/partner/candidates}">Về tìm ứng viên</a>
+    <a class="btn btn-outline-brand mb-3" th:href="@{/partner/candidates/{id}/export.pdf(id=${preview.candidate().id()})}">Tải hồ sơ PDF</a>
     <h1 class="h2">Hồ sơ ứng viên</h1>
     <a class="btn btn-brand mb-3" th:href="@{/partner/interviews/new/{id}(id=${preview.candidate().id()})}">
         Gửi yêu cầu phỏng vấn

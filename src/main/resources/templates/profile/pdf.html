@@ -1,0 +1,59 @@
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hồ sơ ứng viên</title>
+    <style>
+        @page { size: A4; margin: 14mm 16mm; }
+        body { font-family: "Liberation Sans", sans-serif; font-size: 10pt; color: #172839; line-height: 1.35; }
+        h1 { margin: 0 0 5pt; font-size: 22pt; }
+        h2 { margin: 10pt 0 4pt; border-bottom: 1px solid #b6c7d2; color: #20566a; font-size: 13pt; page-break-after: avoid; }
+        p { margin: 0 0 4pt; white-space: pre-line; word-wrap: break-word; }
+        .item { margin-bottom: 5pt; }
+        .lead { color: #20566a; }
+    </style>
+</head>
+<body th:with="candidate=${preview.candidate()}">
+    <h1 th:text="${pdf.display(candidate.fullName(), publicCopy)}"></h1>
+    <p class="lead" th:text="${pdf.display(candidate.headline(), publicCopy)}"></p>
+    <p th:if="${candidate.desiredPosition()}" th:text="|Vị trí mong muốn: ${pdf.display(candidate.desiredPosition(), publicCopy)}|"></p>
+    <p th:if="${candidate.preferredLocation()}" th:text="|Nơi làm việc mong muốn: ${pdf.display(candidate.preferredLocation(), publicCopy)}|"></p>
+    <p th:if="${candidate.birthDate()}" th:text="|Ngày sinh: ${candidate.birthDate()}|"></p>
+    <p th:if="${email}" th:text="|Email: ${email}|"></p>
+    <p th:if="${phone}" th:text="|Điện thoại: ${phone}|"></p>
+    <p th:text="${pdf.display(candidate.summary(), publicCopy)}"></p>
+
+    <h2>Học vấn</h2>
+    <p th:if="${preview.educations().isEmpty()}">Chưa có học vấn.</p>
+    <div class="item" th:each="education : ${preview.educations()}" th:with="form=${education.form()}">
+        <p th:text="${pdf.display(form.institution(), publicCopy)}"></p>
+        <p th:text="${pdf.display(form.fieldOfStudy(), publicCopy)}"></p>
+        <p th:text="|${form.startDate()} – ${form.endDate() ?: 'Đang học'}|"></p>
+        <p th:if="${form.gpa() != null}" th:text="|GPA: ${form.gpa()}|"></p>
+    </div>
+    <h2>Kỹ năng</h2>
+    <p th:if="${preview.skillGroups().isEmpty()}">Chưa có kỹ năng.</p>
+    <div class="item" th:each="group : ${preview.skillGroups()}">
+        <p th:text="${group.key.label}"></p>
+        <p>
+            <span th:each="skill, state : ${group.value}"
+                  th:text="|${pdf.display(skill.name(), publicCopy)} (${skill.level()}/5)${state.last ? '' : ' · '}|"></span>
+        </p>
+    </div>
+    <h2>Dự án cá nhân</h2>
+    <p th:if="${preview.projects().isEmpty()}">Chưa có dự án.</p>
+    <div class="item" th:each="project : ${preview.projects()}">
+        <p th:text="${pdf.display(project.name(), publicCopy)}"></p>
+        <p th:text="${pdf.display(project.projectRole(), publicCopy)}"></p>
+        <p th:text="${pdf.display(project.technologies(), publicCopy)}"></p>
+        <p th:text="${pdf.display(project.description(), publicCopy)}"></p>
+    </div>
+    <h2>Chứng chỉ</h2>
+    <p th:if="${preview.certificates().isEmpty()}">Chưa có chứng chỉ.</p>
+    <div class="item" th:each="certificate : ${preview.certificates()}">
+        <p th:text="${pdf.display(certificate.name(), publicCopy)}"></p>
+        <p th:text="${pdf.display(certificate.issuer(), publicCopy)}"></p>
+        <p th:text="|Ngày cấp: ${certificate.issuedOn()}|"></p>
+        <p th:if="${certificate.expiresOn()}" th:text="|Hết hạn: ${certificate.expiresOn()}|"></p>
+    </div>
+</body>
+</html>

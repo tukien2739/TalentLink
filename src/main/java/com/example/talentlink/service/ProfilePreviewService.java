@@ -47,6 +47,13 @@ public class ProfilePreviewService {
     }
 
     @Transactional
+    public Preview findPublic(long id) {
+        String owner = previews.lockPublicOwner(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ công khai."));
+        return findOwn(owner);
+    }
+
+    @Transactional
     public Preview viewPublic(long id, String viewer) {
         String owner = previews.lockPublicOwner(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ công khai."));
